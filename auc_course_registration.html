@@ -1,0 +1,339 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f1117;--surface:#181c26;--card:#1e2335;--border:#2a2f45;
+    --accent:#c8102e;--accent2:#a00d24;--gold:#b8972a;
+    --text:#eef0f8;--muted:#8892aa;--label:#c4cce0;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .app{max-width:720px;margin:0 auto;padding:2rem 1rem 4rem}
+  .header{display:flex;align-items:center;gap:14px;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+  .auc-badge{width:48px;height:48px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:15px;color:#fff;font-weight:600;letter-spacing:1px}
+  .header-text .title{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--text)}
+  .header-text .sub{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+  .prog-wrap{margin-bottom:2rem}
+  .prog-steps{display:flex;gap:.5rem;margin-bottom:.6rem}
+  .prog-step{flex:1;height:4px;border-radius:2px;background:var(--border);transition:background .4s}
+  .prog-step.done{background:var(--accent)}
+  .prog-step.active{background:linear-gradient(90deg,var(--accent),#e8405a)}
+  .step-label{font-size:12px;color:var(--muted);letter-spacing:.3px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.6rem 1.75rem;margin-bottom:1.1rem}
+  .card-title{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+  .card-title::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px;display:inline-block}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .field{margin-bottom:1rem}
+  .field label{display:block;font-size:13px;color:var(--label);margin-bottom:.4rem;font-weight:500}
+  .field input,.field select,.field textarea{
+    width:100%;padding:9px 13px;background:#131625;border:1px solid var(--border);border-radius:8px;
+    color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .field select option{background:#1e2335}
+  .err{font-size:12px;color:#e74c3c;margin-top:.3rem}
+  .course-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+  .course-item{display:flex;align-items:flex-start;gap:9px;padding:10px 13px;background:#131625;border:1px solid var(--border);border-radius:9px;cursor:pointer;transition:border-color .2s,background .2s}
+  .course-item:hover{border-color:#444}
+  .course-item.selected{border-color:var(--accent);background:rgba(200,16,46,.07)}
+  .course-item input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin-top:2px;flex-shrink:0}
+  .course-info .code{font-size:12px;color:var(--accent);font-weight:500;margin-bottom:2px}
+  .course-info .name{font-size:13px;color:var(--label);line-height:1.4}
+  .course-info .credits{font-size:11px;color:var(--muted);margin-top:2px}
+  .radio-row{display:flex;gap:.6rem;flex-wrap:wrap}
+  .radio-item{display:flex;align-items:center;gap:7px;padding:7px 14px;background:#131625;border:1px solid var(--border);border-radius:18px;cursor:pointer;transition:all .2s;font-size:13px;color:var(--label)}
+  .radio-item.active{border-color:var(--accent);background:rgba(200,16,46,.1);color:var(--text)}
+  .radio-item input{width:13px;height:13px;accent-color:var(--accent)}
+  .btn-row{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem}
+  .btn{padding:9px 22px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#a50d27;transform:translateY(-1px)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .review-row{display:flex;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;gap:1rem}
+  .review-row:last-child{border-bottom:none}
+  .review-key{color:var(--muted);width:38%;flex-shrink:0}
+  .review-val{color:var(--label)}
+  .tag{display:inline-block;padding:3px 9px;background:rgba(200,16,46,.12);border:1px solid rgba(200,16,46,.25);border-radius:10px;font-size:11px;color:#e8405a;margin:2px}
+  .success-wrap{background:var(--card);border:1px solid rgba(46,204,113,.2);border-radius:14px;padding:2.5rem 2rem;text-align:center}
+  .success-icon{width:60px;height:60px;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+  .success-icon svg{width:28px;height:28px;stroke:#2ecc71;fill:none;stroke-width:2.5}
+  .success-title{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:.4rem}
+  .success-sub{font-size:13px;color:var(--muted);margin-bottom:1.25rem}
+  .reg-pill{display:inline-block;padding:5px 16px;background:rgba(200,16,46,.1);border:1px solid rgba(200,16,46,.3);border-radius:16px;font-size:12px;color:var(--accent);font-weight:500}
+  .counter{font-size:12px;color:var(--muted);margin-top:.4rem}
+  .counter span{color:var(--accent);font-weight:500}
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="auc-badge">AUC</div>
+    <div class="header-text">
+      <div class="title">Course Registration</div>
+      <div class="sub">THE AMERICAN UNIVERSITY IN CAIRO</div>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-steps">
+      <div class="prog-step active" id="ps1"></div>
+      <div class="prog-step" id="ps2"></div>
+      <div class="prog-step" id="ps3"></div>
+    </div>
+    <div class="step-label" id="step-label">Step 1 of 3 — Student Information</div>
+  </div>
+
+  <!-- SCREEN 1 -->
+  <div id="s1">
+    <div class="card">
+      <div class="card-title">Student Information</div>
+      <div class="row2">
+        <div class="field"><label>First Name *</label><input id="fname" placeholder="Sara"/><div class="err" id="e-fname"></div></div>
+        <div class="field"><label>Last Name *</label><input id="lname" placeholder="Mansour"/><div class="err" id="e-lname"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>AUC Student ID *</label><input id="sid" placeholder="900XXXXXX"/><div class="err" id="e-sid"></div></div>
+        <div class="field"><label>AUC Email *</label><input id="email" type="email" placeholder="s.mansour@aucegypt.edu"/><div class="err" id="e-email"></div></div>
+      </div>
+      <div class="field"><label>Major / Program</label>
+        <select id="major">
+          <option value="">Select your major…</option>
+          <option>Computer Science</option>
+          <option>Computer Engineering</option>
+          <option>Information Systems</option>
+          <option>Data Science</option>
+          <option>Business Administration</option>
+          <option>Economics</option>
+          <option>Journalism & Mass Communication</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="go2()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div id="s2" style="display:none">
+    <div class="card">
+      <div class="card-title">Semester</div>
+      <div class="field"><label>Enroll for *</label>
+        <div class="radio-row" id="sem-group">
+          <label class="radio-item active"><input type="radio" name="sem" value="Fall 2025" checked/> Fall 2025</label>
+          <label class="radio-item"><input type="radio" name="sem" value="Spring 2026"/> Spring 2026</label>
+          <label class="radio-item"><input type="radio" name="sem" value="Summer 2026"/> Summer 2026</label>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label>Academic Level</label>
+        <div class="radio-row" id="yr-group">
+          <label class="radio-item active"><input type="radio" name="yr" value="Freshman" checked/> Freshman</label>
+          <label class="radio-item"><input type="radio" name="yr" value="Sophomore"/> Sophomore</label>
+          <label class="radio-item"><input type="radio" name="yr" value="Junior"/> Junior</label>
+          <label class="radio-item"><input type="radio" name="yr" value="Senior"/> Senior</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Select Courses</div>
+      <div class="counter">Choose up to <span>4</span> courses · <span id="chosen-count">0</span> selected</div>
+      <div class="course-grid" style="margin-top:.9rem" id="course-grid">
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 101"/>
+          <div class="course-info"><div class="code">CSCE 101</div><div class="name">Introduction to Computer Programming</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 102"/>
+          <div class="course-info"><div class="code">CSCE 102</div><div class="name">Computing for Engineers & Scientists</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 106"/>
+          <div class="course-info"><div class="code">CSCE 106</div><div class="name">Fundamentals of Computer Science</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 109"/>
+          <div class="course-info"><div class="code">CSCE 109</div><div class="name">Introduction to Data Science</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 201"/>
+          <div class="course-info"><div class="code">CSCE 201</div><div class="name">Data Structures & Algorithms</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 202"/>
+          <div class="course-info"><div class="code">CSCE 202</div><div class="name">Digital Logic Design</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 301"/>
+          <div class="course-info"><div class="code">CSCE 301</div><div class="name">Database Systems</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 303"/>
+          <div class="course-info"><div class="code">CSCE 303</div><div class="name">Computer Organization & Architecture</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 350"/>
+          <div class="course-info"><div class="code">CSCE 350</div><div class="name">Web Development</div><div class="credits">3 credits</div></div>
+        </label>
+
+        <label class="course-item" onclick="toggleCourse(this)">
+          <input type="checkbox" value="CSCE 402"/>
+          <div class="course-info"><div class="code">CSCE 402</div><div class="name">Machine Learning</div><div class="credits">3 credits</div></div>
+        </label>
+
+      </div>
+      <div class="err" id="e-courses"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Additional Notes</div>
+      <div class="field" style="margin-bottom:0"><label>Notes for registrar (optional)</label>
+        <textarea id="notes" rows="2" placeholder="Any questions or special requests…" style="resize:vertical"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back1()">← Back</button>
+      <button class="btn btn-primary" onclick="go3()">Review →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div id="s3" style="display:none">
+    <div class="card">
+      <div class="card-title">Review & Confirm</div>
+      <div id="review-rows"></div>
+    </div>
+    <div class="card" style="border-color:rgba(200,16,46,.25);padding:1rem 1.25rem">
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
+        <input type="checkbox" id="agree" style="width:15px;height:15px;accent-color:var(--accent);margin-top:2px;flex-shrink:0"/>
+        <span style="font-size:13px;color:var(--label);line-height:1.6">I confirm that all information is accurate and I agree to AUC's course registration policies.</span>
+      </label>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="back2()">← Edit</button>
+      <button class="btn btn-primary" id="sub-btn" onclick="submit()">Submit Registration</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="s-success" style="display:none">
+    <div class="success-wrap">
+      <div class="success-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="success-title">You're Registered!</div>
+      <div class="success-sub">Your registration has been submitted and is pending advisor approval.</div>
+      <div class="reg-pill" id="reg-id"></div>
+      <div id="success-rows" style="margin-top:1.5rem;text-align:left"></div>
+      <button class="btn btn-ghost" style="margin-top:1.5rem" onclick="reset()">Register Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function $(id){return document.getElementById(id)}
+  function show(id){$(id).style.display='block'}
+  function hide(id){$(id).style.display='none'}
+  function err(id,msg){$(id).textContent=msg}
+
+  document.querySelectorAll('.radio-item input').forEach(r=>{
+    r.addEventListener('change',function(){
+      const grp=this.closest('.radio-row');
+      grp.querySelectorAll('.radio-item').forEach(ri=>ri.classList.remove('active'));
+      this.closest('.radio-item').classList.add('active');
+    });
+  });
+
+  function toggleCourse(el){
+    const cb=el.querySelector('input');
+    const checked=document.querySelectorAll('#course-grid input:checked');
+    if(!cb.checked && checked.length>=4){cb.checked=false;el.classList.remove('selected');return;}
+    el.classList.toggle('selected',cb.checked);
+    $('chosen-count').textContent=document.querySelectorAll('#course-grid input:checked').length;
+  }
+
+  function setSteps(n){
+    for(let i=1;i<=3;i++){
+      const el=$('ps'+i);
+      el.classList.remove('active','done');
+      if(i<n) el.classList.add('done');
+      else if(i===n) el.classList.add('active');
+    }
+    $('step-label').textContent=`Step ${n} of 3 — ${['Student Information','Semester & Courses','Review & Submit'][n-1]}`;
+  }
+
+  function go2(){
+    const fn=$('fname').value.trim(),ln=$('lname').value.trim(),si=$('sid').value.trim(),em=$('email').value.trim();
+    let ok=true;
+    err('e-fname',fn?'':'First name is required'); if(!fn)ok=false;
+    err('e-lname',ln?'':'Last name is required'); if(!ln)ok=false;
+    err('e-sid',si?'':'Student ID is required'); if(!si)ok=false;
+    err('e-email',(em&&em.includes('@'))?'':'Valid AUC email required'); if(!em||!em.includes('@'))ok=false;
+    if(!ok)return;
+    hide('s1');show('s2');setSteps(2);scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function back1(){hide('s2');show('s1');setSteps(1);}
+
+  function go3(){
+    const courses=[...document.querySelectorAll('#course-grid input:checked')].map(c=>c.value);
+    err('e-courses',courses.length?'':'Please select at least one course');
+    if(!courses.length)return;
+    const sem=document.querySelector('[name=sem]:checked')?.value||'Fall 2025';
+    const yr=document.querySelector('[name=yr]:checked')?.value||'Freshman';
+    const rows=[
+      ['Name',$('fname').value+' '+$('lname').value],
+      ['Student ID',$('sid').value],
+      ['Email',$('email').value],
+      ['Major',$('major').value||'—'],
+      ['Semester',sem],
+      ['Level',yr],
+      ['Courses',courses.map(c=>`<span class="tag">${c}</span>`).join(' ')],
+      ['Notes',$('notes').value||'—']
+    ];
+    $('review-rows').innerHTML=rows.map(([k,v])=>`<div class="review-row"><div class="review-key">${k}</div><div class="review-val">${v}</div></div>`).join('');
+    hide('s2');show('s3');setSteps(3);scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function back2(){hide('s3');show('s2');setSteps(2);}
+
+  function submit(){
+    if(!$('agree').checked){alert('Please confirm the declaration.');return;}
+    const btn=$('sub-btn');
+    btn.disabled=true;btn.textContent='Submitting…';
+    const courses=[...document.querySelectorAll('#course-grid input:checked')].map(c=>c.value);
+    const sem=document.querySelector('[name=sem]:checked')?.value;
+    const yr=document.querySelector('[name=yr]:checked')?.value;
+    setTimeout(()=>{
+      const id='AUC-'+Date.now().toString(36).toUpperCase();
+      $('reg-id').textContent='Registration ID: '+id;
+      $('success-rows').innerHTML=[
+        ['Student',$('fname').value+' '+$('lname').value],
+        ['ID',$('sid').value],
+        ['Semester',sem],
+        ['Courses',courses.map(c=>`<span class="tag">${c}</span>`).join(' ')],
+        ['Status','<span style="color:#2ecc71">✓ Pending Advisor Approval</span>']
+      ].map(([k,v])=>`<div class="review-row"><div class="review-key">${k}</div><div class="review-val">${v}</div></div>`).join('');
+      hide('s3');show('s-success');
+      setSteps(3);$('ps3').classList.add('done');
+      scrollTo({top:0,behavior:'smooth'});
+    },1200);
+  }
+
+  function reset(){
+    ['fname','lname','sid','email','notes'].forEach(id=>$(id).value='');
+    $('major').value='';$('agree').checked=false;
+    document.querySelectorAll('#course-grid input').forEach(c=>{c.checked=false;c.closest('.course-item').classList.remove('selected');});
+    $('chosen-count').textContent='0';
+    hide('s-success');show('s1');setSteps(1);scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
